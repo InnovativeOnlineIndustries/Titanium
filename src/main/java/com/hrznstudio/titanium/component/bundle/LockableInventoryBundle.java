@@ -156,5 +156,6 @@ public class LockableInventoryBundle<T extends BasicTile & IComponentHarness> im
 
     public void setLocked(boolean locked) {
         isLocked = locked;
+        this.updateFilter();
     }
 }
