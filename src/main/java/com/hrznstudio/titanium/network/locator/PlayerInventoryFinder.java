@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.network.locator;
 
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -21,7 +22,18 @@ public class PlayerInventoryFinder {
     public static HashMap<String, PlayerInventoryFinder> FINDERS = new HashMap<>();
 
     static {
-        FINDERS.put(MAIN, new PlayerInventoryFinder(playerEntity -> playerEntity.getInventory().getContainerSize(), (playerEntity, integer) -> playerEntity.getSlot(integer).get(), (playerEntity, slot, stack) -> playerEntity.getSlot(slot).set(stack)));
+        FINDERS.put(MAIN, new PlayerInventoryFinder(
+                player -> player.getInventory().getNonEquipmentItems().size(),
+                (player, slot) -> {
+                    SlotAccess access = player.getSlot(slot);
+                    return access == null ? ItemStack.EMPTY : access.get();
+                },
+                (player, slot, stack) -> {
+                    SlotAccess access = player.getSlot(slot);
+                    if (access != null) {
+                        access.set(stack);
+                    }
+                }));
     }
 
     public static Optional<PlayerInventoryFinder> get(String name){
